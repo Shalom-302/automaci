@@ -1,0 +1,22 @@
+{
+  "slug": "automaci",
+  "brand": "AutomaCI",
+  "tagline": "Achetez, vendez et faites inspecter votre véhicule en confiance.",
+  "domain": "automaci.kortex.sbs",
+  "owner": "shalom-302",
+  "repo": "automaci",
+  "org": "ci.automaci",
+  "country_code": "225",
+  "ports": {
+    "api": 8703,
+    "postgres": 5703,
+    "minio": 9506,
+    "minio_console": 9507
+  },
+  "created": "2026-12-24",
+  "parents": [
+    "estora",
+    "foody"
+  ],
+  "genome_version": "1.0.0"
+}

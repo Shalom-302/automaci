@@ -1,0 +1,11 @@
+{
+    "name": "AutomaCI",
+    "short_name": "AutomaCI",
+    "description": "Achetez, vendez et faites inspecter votre véhicule en confiance.",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#f6f5f1",
+    "theme_color": "#121c2d",
+    "icons": [{ "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml" }],
+    "lang": "fr"
+}

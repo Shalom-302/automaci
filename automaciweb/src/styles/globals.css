@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@plugin "tailwindcss-animate";
+
+/* Identity of AutomaCI. Usable as bg-brand, text-ink, border-line...
+   AgentSys replaces these values with the palette of the cahier des charges:
+   colours change HERE, never as hex codes inside a component. */
+@theme {
+    --color-paper: #f6f5f1;        /* page background */
+    --color-surface: #ffffff;      /* cards, panels */
+    --color-soft: #ecebe5;         /* hover, quiet fills */
+    --color-line: #dddbd2;         /* borders */
+    --color-ink: #121c2d;          /* bleu nuit : titles and body text */
+    --color-muted: #5d6675;        /* secondary text */
+    --color-brand: #c86419;        /* cuivre : decorative fills and large titles only (white on it is ~4:1) */
+    --color-brand-dark: #a35012;   /* filled buttons and links on light backgrounds (AA with white / on paper) */
+    --color-brand-deep: #863f0c;   /* hover on filled buttons */
+    --color-brand-soft: #f8ead9;   /* quiet copper fill */
+    --color-on-brand: #ffffff;     /* text on brand */
+    --color-night: #121c2d;        /* dark sections (hero, footer) */
+    --color-night-soft: #1d2a40;   /* cards on night */
+    --color-emerald: #106e5f;      /* badge « inspecté », verified marks */
+    --color-emerald-soft: #e1f1ed; /* quiet emerald fill */
+
+    --font-body: var(--font-inter, "Inter"), -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-display: var(--font-display-face, var(--font-inter, "Inter")), -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+    --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.16);
+    --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.05), 0 18px 40px -18px rgb(0 0 0 / 0.26);
+}
+
+@utility scrollbar-hide {
+    &::-webkit-scrollbar {
+        display: none;
+    }
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+html,
+body {
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-family: var(--font-display);
+}
+
+*,
+*::before,
+*::after {
+    border-color: var(--color-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+input[type="number"] {
+    -moz-appearance: textfield;
+}

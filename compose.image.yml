@@ -1,0 +1,166 @@
+# Compose de PRODUCTION pour Dokploy : tire les images construites par GitHub
+# Actions (.github/workflows/build.yml, branche `prod`) depuis GHCR, sans rien
+# construire sur le VPS. Même montage que FOODY / EstoraCI.
+#
+# Images : ghcr.io/shalom-302/automaci (API) et ghcr.io/shalom-302/automaci-web
+# (front web). Surchargez AUTOMACI_IMAGE si le dépôt change de nom.
+#
+# Les secrets se règlent dans l'onglet « Environment » de Dokploy. En prod
+# l'API REFUSE de démarrer avec les valeurs de développement : TOKEN_SECRET_KEY,
+# OPERA_LOG_ENCRYPT_SECRET_KEY, POSTGRES_PASSWORD, MINIO_SECRET_KEY et
+# PUBLIC_DOMAIN sont obligatoires (voir .env.prod.template).
+#
+# Le domaine public pointe sur le service `web`, port 3000 : AgentSysOps pose
+# les labels Traefik lui-même ; avec Dokploy, réglez-le dans l'onglet Domains (automaci.kortex.sbs) sur le service `web`,
+# port 3000. L'API, PostgreSQL, Redis et MinIO n'ont aucune route publique :
+# le navigateur ET l'application mobile appellent https://automaci.kortex.sbs/api/v1,
+# que le front web relaie à l'API sur le réseau interne. Les photos sont
+# servies par l'API (/api/v1/media/...).
+#
+# Premier administrateur : mettez ADMIN_PHONES=["07XXXXXXXX"] dans Dokploy puis
+# connectez-vous avec ce numéro WhatsApp.
+
+services:
+  api:
+    image: ${AUTOMACI_IMAGE:-ghcr.io/shalom-302/automaci}:${IMAGE_TAG:-latest}
+    # :latest est mutable : toujours tirer le dernier build. AgentSysOps passe
+    # IMAGE_TAG=<instantané> et PULL_POLICY=missing pour un retour arrière.
+    pull_policy: ${PULL_POLICY:-always}
+    restart: unless-stopped
+    environment:
+      - ENVIRONMENT=${ENVIRONMENT:-prod}
+      # Le schéma est décrit par l'historique Alembic, appliqué par
+      # l'entrypoint (`alembic upgrade head`) à chaque démarrage.
+      - DB_AUTO_CREATE=false
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant (.env de production)}
+      - POSTGRES_DATABASE=${POSTGRES_DATABASE:-automaci}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY:-automaciadmin}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY:?MINIO_SECRET_KEY manquant (.env de production) (8 caracteres min)}
+      - MINIO_BUCKET_NAME=${MINIO_BUCKET_NAME:-automaci}
+      - MINIO_PRIVATE_BUCKET_NAME=${MINIO_PRIVATE_BUCKET_NAME:-automaci-private}
+      # ⚠️ OBLIGATOIRES (sinon les jetons JWT seraient falsifiables) :
+      - TOKEN_SECRET_KEY=${TOKEN_SECRET_KEY:?TOKEN_SECRET_KEY manquant (.env de production)}
+      - OPERA_LOG_ENCRYPT_SECRET_KEY=${OPERA_LOG_ENCRYPT_SECRET_KEY:?OPERA_LOG_ENCRYPT_SECRET_KEY manquant (.env de production)}
+      # Garde sur l'en-tête Host : le relais web appelle http://automaci-api:8000.
+      - TRUSTED_HOSTS=["automaci-api","${PUBLIC_DOMAIN:?PUBLIC_DOMAIN manquant (.env de production)}"]
+      - CORS_ALLOWED_ORIGINS=["https://${PUBLIC_DOMAIN}"]
+      # Cookie de rafraîchissement : first-party sur l'origine web, HTTPS seulement.
+      - COOKIE_SECURE=true
+      - COOKIE_SAMESITE=lax
+      # Connexion par code WhatsApp (gowa, même passerelle que FOODY / EstoraCI).
+      # Sans elle personne ne peut se connecter : elle doit être joignable.
+      - GOWA_URL=${GOWA_URL:-http://shalom-gowa:3080}
+      - GOWA_BASIC_USER=${GOWA_BASIC_USER:-}
+      - GOWA_BASIC_PASS=${GOWA_BASIC_PASS:-}
+      # Numéros WhatsApp qui deviennent administrateurs en se connectant.
+      - ADMIN_PHONES=${ADMIN_PHONES:-[]}
+      # Administrateurs à code fixe, sans WhatsApp : {"07XXXXXXXX":"XXXXXX"}.
+      - ADMIN_ACCESS_CODES=${ADMIN_ACCESS_CODES:-{}}
+      - SITE_URL=https://${PUBLIC_DOMAIN}
+      - BRAND_NAME=${BRAND_NAME:-AutomaCI}
+      # --- Réglages métier (bloc « Domaine » de backend/core/conf.py) ---
+      - INSPECTION_PRICE=${INSPECTION_PRICE:-35000}
+      - COMMISSION_RATE_PERCENT=${COMMISSION_RATE_PERCENT:-2.5}
+      - ESCROW_THRESHOLD=${ESCROW_THRESHOLD:-5000000}
+      - DOCUMENT_MAX_BYTES=${DOCUMENT_MAX_BYTES:-10485760}
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    # Alias unique : Dokploy rattache aussi les services au réseau partagé
+    # dokploy-network, où un simple « api » peut désigner l'API d'un AUTRE projet.
+    networks:
+      automaci:
+        aliases: [automaci-api]
+      # Réseau de la passerelle WhatsApp (gowa), partagé avec FOODY / EstoraCI.
+      whatsapp-shared-network: {}
+
+  web:
+    image: ${AUTOMACI_IMAGE:-ghcr.io/shalom-302/automaci}-web:${IMAGE_TAG:-latest}
+    pull_policy: ${PULL_POLICY:-always}
+    restart: unless-stopped
+    environment:
+      - API_INTERNAL_URL=http://automaci-api:8000
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    depends_on:
+      - api
+    networks: [automaci]
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant (.env de production)}
+      - POSTGRES_DB=${POSTGRES_DATABASE:-automaci}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DATABASE:-automaci}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [automaci]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [automaci]
+
+  minio:
+    # L'image officielle minio/minio a été retirée de Docker Hub : on utilise le
+    # fork communautaire maintenu, compatible, figé sur une version précise.
+    image: ${MINIO_IMAGE:-pgsty/minio:RELEASE.2026-08-04T00-00-00Z}
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      - MINIO_ROOT_USER=${MINIO_ACCESS_KEY:-automaciadmin}
+      - MINIO_ROOT_PASSWORD=${MINIO_SECRET_KEY:?MINIO_SECRET_KEY manquant (.env de production) (8 caracteres min)}
+    volumes:
+      - miniodata:/data
+    networks:
+      automaci:
+        aliases: [automaci-minio]
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:
+
+networks:
+  automaci:
+  # Créé une fois sur le VPS (déjà présent si FOODY / EstoraCI l'utilisent) :
+  #   docker network create whatsapp-shared-network
+  whatsapp-shared-network:
+    external: true

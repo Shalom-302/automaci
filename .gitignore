@@ -1,0 +1,16 @@
+# Secrets et environnements locaux
+.env
+.env.*
+!.env.template
+!.env.prod.template
+!.env.example
+
+# Livrables binaires (APK) : distribués hors dépôt
+livrables/apk/
+
+# Outils
+.venv/
+node_modules/
+.idea/
+.vscode/
+.DS_Store

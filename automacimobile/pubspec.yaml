@@ -1,0 +1,71 @@
+name: automaci
+description: "AutomaCI - Achetez, vendez et faites inspecter votre véhicule en confiance. (Flutter, Clean Architecture)."
+# Empêche une publication accidentelle sur pub.dev (projet privé).
+publish_to: 'none'
+
+# Version de l'application : <version-marketing>+<build-number>
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.8.1
+
+# ---------------------------------------------------------------------------
+# DÉPENDANCES DE PRODUCTION
+# ---------------------------------------------------------------------------
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Icônes style iOS.
+  cupertino_icons: ^1.0.8
+
+  # State management + injection de dépendances (couche presentation + DI).
+  flutter_riverpod: ^2.6.1
+
+  # Client HTTP pour parler au backend FastAPI (couche data).
+  dio: ^5.8.0
+
+  # Programmation fonctionnelle : type Either<Failure, Success> pour la
+  # gestion d'erreurs sans exceptions dans le domaine.
+  fpdart: ^1.1.1
+
+  # Navigation déclarative basée sur les URL (couche core/routing).
+  go_router: ^14.8.1
+
+  # Stockage chiffré (Keychain iOS / Keystore Android) pour les tokens JWT.
+  flutter_secure_storage: ^9.2.4
+
+  # Égalité de valeur (== et hashCode) pour les entities et les states.
+  equatable: ^2.0.7
+
+  # Formatage des dates en français.
+  intl: ^0.20.2
+
+  # Polices Google Fonts chargées à la demande (Sora pour les titres et les
+  # prix, Inter pour le texte courant).
+  google_fonts: ^6.2.1
+
+  # Ouverture de liens externes : WhatsApp (wa.me) et appel téléphonique.
+  url_launcher: ^6.3.1
+  file_picker: ^11.0.3
+  geolocator: ^14.0.2
+
+
+# ---------------------------------------------------------------------------
+# DÉPENDANCES DE DÉVELOPPEMENT (non incluses dans l'app finale)
+# ---------------------------------------------------------------------------
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # Règles de lint recommandées (qualité de code).
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  # Images embarquées (mode démonstration, illustrations) : déclarer le
+  # dossier ici, par exemple
+  # assets:
+  #   - assets/images/
+
