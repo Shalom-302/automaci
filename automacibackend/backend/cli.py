@@ -89,6 +89,13 @@ async def seed_demo(if_empty: bool = False) -> int:
     return await run_seed(if_empty=if_empty)
 
 
+async def showcase() -> int:
+    """Vitrine : catalogue fictif complet, chargeable en production (présentation, démonstration)."""
+    from backend.seed import seed_demo as run_seed
+
+    return await run_seed(if_empty=False, showcase=True)
+
+
 def storage_init() -> int:
     """Ensure the configured object-storage bucket exists."""
     # Importing the singleton constructs the client, which creates the bucket
@@ -120,6 +127,7 @@ def main() -> int:
     pa = sub.add_parser("promote-admin", help="Grant the admin role to a WhatsApp customer")
     pa.add_argument("--phone", required=True, help="WhatsApp number, e.g. 0788016204 or +2250788016204.")
 
+    sub.add_parser("vitrine", help="Load the demo catalogue, production included (idempotent)")
     sc = sub.add_parser("seed-demo", help="Create demo accounts and data (dev only)")
     sc.add_argument("--if-empty", action="store_true", help="Do nothing if demo data already exists.")
 
@@ -130,6 +138,8 @@ def main() -> int:
         return storage_init()
     if args.command == "promote-admin":
         return asyncio.run(promote_admin(args.phone))
+    if args.command == "vitrine":
+        return asyncio.run(showcase())
     if args.command == "seed-demo":
         return asyncio.run(seed_demo(if_empty=args.if_empty))
     return 1

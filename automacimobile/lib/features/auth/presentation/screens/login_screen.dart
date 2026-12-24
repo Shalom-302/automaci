@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/config/app_environment.dart';
 import '../../../../core/config/app_theme.dart';
@@ -11,7 +12,9 @@ import '../../../../core/utils/phone.dart';
 import '../../../../shared/widgets/app_logo.dart';
 import '../../data/datasources/auth_remote_data_source_mock.dart';
 import '../../domain/entities/otp_challenge.dart';
+import '../../../../core/routing/app_routes.dart';
 import '../controllers/auth_controller.dart';
+import '../controllers/auth_state.dart';
 import '../widgets/auth_form_field.dart';
 
 /// Les trois étapes du tunnel de connexion.
@@ -124,6 +127,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     // `watch` : on se reconstruit à chaque changement de l'état d'auth.
+    // Session ouverte et profil complet : on quitte l'écran nous-mêmes. Il a
+    // été ouvert par `push` au-dessus de l'accueil, et la redirection du
+    // routeur ne retire pas une page empilée : sans cela l'écran du code
+    // resterait affiché alors que la connexion a réussi.
+    ref.listen(authControllerProvider, (previous, next) {
+      if (next.status == AuthStatus.authenticated && !next.needsProfile) {
+        context.go(AppRoutes.home);
+      }
+    });
     final authState = ref.watch(authControllerProvider);
     final textTheme = Theme.of(context).textTheme;
 

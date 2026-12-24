@@ -19,6 +19,8 @@ from datetime import UTC, datetime, timedelta
 from backend.app.client.service import inspection_grid, pdf_service, storage_service
 from backend.app.client.service.sale_service import build_deed, commission_for
 from backend.app.client.service.vehicle_service import required_documents
+from pathlib import Path
+
 from backend.common.enums import Role as RoleEnum
 from backend.core.conf import settings
 from backend.crud.crud_collaborator import profile_dao
@@ -74,7 +76,82 @@ _VEHICLES = [
      'JTDBR32E150654321', 'Blanc'),
     ('Toyota', 'Corolla', 2017, 'essence', 'automatique', 90000, 7600000, 'Cocody', 'local', 'vendu',
      'JTDBR32E170987654', 'Gris'),
+    # --- Suite du catalogue : tous publiés (les dix premiers portent les scénarios ci-dessous) ---
+    ('Toyota', 'Land Cruiser Prado', 2018, 'diesel', 'automatique', 88000, 27500000, 'Cocody', 'importe', 'publie',
+     'JTEBH3FJ10K123456', 'Blanc nacré'),
+    ('Toyota', 'Yaris', 2018, 'essence', 'automatique', 71000, 5400000, 'Koumassi', 'importe', 'publie',
+     'VNKKG3D320A123456', 'Rouge'),
+    ('Honda', 'CR-V', 2017, 'essence', 'automatique', 93000, 11800000, 'Marcory', 'importe', 'publie',
+     '2HKRW1H55HH123456', 'Gris argent'),
+    ('Nissan', 'X-Trail', 2018, 'essence', 'automatique', 79000, 10900000, 'Cocody', 'importe', 'publie',
+     'JN1TBNT32Z0123456', 'Noir'),
+    ('Mitsubishi', 'L200', 2019, 'diesel', 'manuelle', 96000, 14200000, 'Yopougon', 'local', 'publie',
+     'MMCJJKL10KH123456', 'Blanc'),
+    ('Renault', 'Duster', 2019, 'essence', 'manuelle', 58000, 7200000, 'Koumassi', 'local', 'publie',
+     'VF1HJD20X63123456', 'Orange'),
+    ('Hyundai', 'Elantra', 2018, 'essence', 'automatique', 82000, 6800000, 'Yopougon', 'importe', 'publie',
+     'KMHD84LF5JU123456', 'Bleu'),
+    ('Kia', 'Picanto', 2019, 'essence', 'manuelle', 46000, 3600000, 'Koumassi', 'local', 'publie',
+     'KNAB2511AKT123456', 'Jaune'),
+    ('BMW', 'X3', 2018, 'diesel', 'automatique', 74000, 21500000, 'Cocody', 'importe', 'publie',
+     'WBATX35090N123456', 'Gris anthracite'),
+    ('Volkswagen', 'Tiguan', 2018, 'essence', 'automatique', 67000, 13400000, 'Marcory', 'importe', 'publie',
+     'WVGZZZ5NZJW123456', 'Blanc'),
+    ('Ford', 'Ranger', 2018, 'diesel', 'automatique', 104000, 15600000, 'Yopougon', 'importe', 'publie',
+     '6FPPXXMJ2PJ123456', 'Bleu'),
+    ('Lexus', 'RX 350', 2017, 'essence', 'automatique', 86000, 24800000, 'Cocody', 'importe', 'publie',
+     '2T2BZMCA1HC123456', 'Noir'),
+    ('Mazda', 'CX-5', 2019, 'essence', 'automatique', 54000, 13900000, 'Marcory', 'importe', 'publie',
+     'JM3KFBCM1K0123456', 'Rouge'),
+    ('Toyota', 'Camry', 2018, 'essence', 'automatique', 77000, 12600000, 'Cocody', 'importe', 'publie',
+     '4T1B11HK5JU123456', 'Gris argent'),
 ]
+
+# Photos de démonstration : backend/seed_photos/<clé>-1.jpg, -2.jpg (crédits dans CREDITS.json).
+_PHOTO_DIR = Path(__file__).resolve().parent / 'seed_photos'
+_PHOTO_KEYS = {
+    ('Toyota', 'RAV4'): 'toyota-rav4', ('Hyundai', 'Tucson'): 'hyundai-tucson', ('Toyota', 'Corolla'): 'toyota-corolla',
+    ('Kia', 'Sportage'): 'kia-sportage', ('Suzuki', 'Swift'): 'suzuki-swift', ('Mercedes', 'C200'): 'mercedes-c200',
+    ('Peugeot', '3008'): 'peugeot-3008', ('Toyota', 'Hilux'): 'toyota-hilux',
+    ('Toyota', 'Land Cruiser Prado'): 'toyota-prado', ('Toyota', 'Yaris'): 'toyota-yaris', ('Honda', 'CR-V'): 'honda-crv',
+    ('Nissan', 'X-Trail'): 'nissan-xtrail', ('Mitsubishi', 'L200'): 'mitsubishi-l200',
+    ('Renault', 'Duster'): 'renault-duster', ('Hyundai', 'Elantra'): 'hyundai-elantra', ('Kia', 'Picanto'): 'kia-picanto',
+    ('BMW', 'X3'): 'bmw-x3', ('Volkswagen', 'Tiguan'): 'volkswagen-tiguan', ('Ford', 'Ranger'): 'ford-ranger',
+    ('Lexus', 'RX 350'): 'lexus-rx', ('Mazda', 'CX-5'): 'mazda-cx5', ('Toyota', 'Camry'): 'toyota-camry',
+}
+_QUARTIERS = {
+    'Cocody': ['Riviera Palmeraie', 'II Plateaux', 'Angré', 'Riviera 3'],
+    'Marcory': ['Zone 4', 'Biétry', 'Résidentiel'],
+    'Yopougon': ['Niangon', 'Maroc', 'Toits Rouges'],
+    'Koumassi': ['Remblais', 'Soweto'],
+}
+_PITCHES = [
+    'Première main, carnet d’entretien à jour, climatisation froide.',
+    'Dédouané, jamais accidenté, pneus récents.',
+    'Entretien suivi chez le concessionnaire, intérieur très propre.',
+    'Faible consommation, idéal pour la ville, prêt à rouler.',
+    'Caméra de recul, écran tactile, sellerie en excellent état.',
+]
+
+
+async def _photos(vehicle_id: int, brand: str, model: str, index: int) -> list[str]:
+    """Dépose les photos de démonstration du modèle dans le stockage public."""
+    global _storage_ok
+    key = _PHOTO_KEYS.get((brand, model))
+    if not key or not _storage_ok:
+        return []
+    files = sorted(_PHOTO_DIR.glob(f'{key}-*.jpg'))
+    # Les véhicules d'un même modèle n'ouvrent pas sur la même photo.
+    files = files[index % len(files):] + files[:index % len(files)] if files else []
+    keys = []
+    for path in files:
+        try:
+            keys.append(await storage_service.store_public('vehicle', vehicle_id, path.read_bytes(), 'jpg'))
+        except Exception as exc:  # noqa: BLE001  stockage absent : la démonstration reste utilisable
+            _storage_ok = False
+            print(f'[warn] Public storage unavailable, demo photos not uploaded: {exc}')
+            break
+    return keys
 
 _DOCUMENT_LABELS = {
     'carte_grise': 'Carte grise',
@@ -269,21 +346,23 @@ async def _seed_domain(db, *, admin: User, awa: User, parc: User, koffi: User,
     ):
         latitude, longitude = _COORDS[commune]
         reviewed = status in ('publie', 'vendu')
-        published_at = now - timedelta(days=30 - index) if reviewed else None
+        published_at = now - timedelta(days=max(1, 30 - index), hours=index * 3) if reviewed else None
         vehicle = Vehicle(
             owner_id=parc.id, brand=brand, model=model, year=year, fuel=fuel, transmission=gearbox,
             mileage_km=km, price=price, commune=commune, origin=origin, color=color, vin=vin,
             description=(
-                f'{brand} {model} {year}, {color.lower()}, entretien suivi. '
+                f'{brand} {model} {year}, {color.lower()}. {_PITCHES[index % len(_PITCHES)]} '
                 'Visible sur rendez-vous au parc, essai possible.'
             ),
+            quartier=_QUARTIERS[commune][index % len(_QUARTIERS[commune])],
             latitude=latitude, longitude=longitude, status=status,
             review_note='Dossier complet et lisible.' if reviewed else None,
             reviewed_by_id=admin.id if reviewed else None, reviewed_at=published_at,
-            published_at=published_at, is_featured=index == 1,
+            published_at=published_at, is_featured=index in (1, 2, 11, 19, 22),
         )
         db.add(vehicle)
         await db.flush()
+        vehicle.photos = await _photos(vehicle.id, brand, model, index)
         # Le brouillon n'a que deux pièces : la check-list montre ce qui manque.
         kinds = required_documents(vehicle) if status != 'brouillon' else ['carte_grise', 'cni_proprietaire']
         for kind in kinds:
@@ -299,7 +378,7 @@ async def _seed_domain(db, *, admin: User, awa: User, parc: User, koffi: User,
             ))
         await db.flush()
         vehicles.append(vehicle)
-    rav4, tucson, corolla_2016, sportage, swift, _c200, _p3008, _hilux, corolla_2015, corolla_2017 = vehicles
+    rav4, tucson, corolla_2016, sportage, swift, _c200, _p3008, _hilux, corolla_2015, corolla_2017 = vehicles[:10]
 
     # --- Inspections Automa Check ---
     # 104 conformes + 12 à surveiller + 4 défauts = 110 points sur 120, soit 92/100.
@@ -407,7 +486,9 @@ async def _seed_domain(db, *, admin: User, awa: User, parc: User, koffi: User,
     await db.flush()
 
 
-async def seed_demo(if_empty: bool = False) -> int:
+async def seed_demo(if_empty: bool = False, showcase: bool = False) -> int:
+    """`showcase` : vitrine chargée en production. Le compte « admin » fictif n'y reçoit pas le
+    rôle administrateur : ce numéro n'appartient à personne de l'équipe."""
     async with async_db_session() as db:
         if if_empty and await user_dao.get_by_phone(db, DEMO_ADMIN_PHONE) is not None:
             print('[skip] Demo data already exists.')
@@ -415,7 +496,8 @@ async def seed_demo(if_empty: bool = False) -> int:
 
         roles = {r.value: await _role(db, r.value) for r in RoleEnum}
         user_role = roles[RoleEnum.USER.value]
-        admin = await _account(db, DEMO_ADMIN_PHONE, 'Admin AutomaCI', roles[RoleEnum.ADMIN.value])
+        admin = await _account(
+            db, DEMO_ADMIN_PHONE, 'Équipe AutomaCI', *([user_role] if showcase else [roles[RoleEnum.ADMIN.value]]))
         awa = await _account(db, DEMO_USER_PHONE, 'Awa Koné', user_role)
         parc = await _account(
             db, DEMO_PARC_PHONE, 'Parc Auto Riviera', user_role, roles[RoleEnum.COLLABORATOR.value])
@@ -425,6 +507,11 @@ async def seed_demo(if_empty: bool = False) -> int:
             db, DEMO_GARAGE_MARCORY_PHONE, 'Garage Expert Marcory', user_role, roles[RoleEnum.GARAGE.value])
         cocody_user = await _account(
             db, DEMO_GARAGE_COCODY_PHONE, 'Centre Diag Cocody', user_role, roles[RoleEnum.GARAGE.value])
+
+        if showcase:
+            # Ces numéros sont fictifs : personne ne doit pouvoir ouvrir ces comptes en production.
+            for account in (admin, awa, parc, koffi, marcory_user, cocody_user):
+                account.status = False
 
         # --- Données du domaine ---
         await _profile(
